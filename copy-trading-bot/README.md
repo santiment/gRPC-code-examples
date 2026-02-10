@@ -36,16 +36,7 @@ python3 --version
 pip install -r requirements.txt
 ```
 
-### 2. Copy gRPC Proto Files
-
-```bash
-# Copy these files from the python/ directory:
-cp ../python/hyperliquid.proto .
-cp ../python/hyperliquid_pb2.py .
-cp ../python/hyperliquid_pb2_grpc.py .
-```
-
-### 3. Configure Settings
+### 2. Configure Settings
 
 ```bash
 # Copy the example environment file
@@ -99,7 +90,7 @@ python3 copy_trader.py
 | `MAX_POSITION_SIZE_USD` | Max position size | `100` | `100` |
 | `MIN_POSITION_SIZE_USD` | Min position size | `10` | `10` |
 | `ENABLED_COINS` | Coins to copy (comma-separated) | `BTC,ETH` | All coins |
-| `HYPERLIQUID_ENDPOINT` | gRPC endpoint | `hl-cendars.n.dwellir.com:443` | Set in .env |
+| `HYPERLIQUID_ENDPOINT` | gRPC endpoint | `api-hyperliquid-mainnet-grpc.n.dwellir.com:443` | Set in .env |
 
 ### Copy Percentage Explained
 
@@ -152,12 +143,12 @@ When `DRY_RUN=false`, the bot:
 - Fetches your real account balance from the API
 - Places actual limit orders using `exchange.order()`
 - Reports order status (resting/filled)
-- Uses GTC (Good Til Canceled) time-in-force
+- Uses IOC (Immediate or Cancel) time-in-force
 
 **Order Types:**
-- All orders are limit orders at the same price as the target wallet
-- Time-in-force: GTC (Good Til Canceled)
-- Orders will rest on the book until filled or manually canceled
+- All orders are limit orders with slippage tolerance
+- Time-in-force: IOC (Immediate or Cancel)
+- Orders fill immediately or cancel (no resting on the book)
 
 ## 💡 Example Usage
 
@@ -238,13 +229,14 @@ cp .env.example .env
 
 ```
 copy-trading-bot/
-├── copy_trader.py       # Main bot script
-├── requirements.txt     # Python dependencies
-├── .env.example         # Example configuration
-├── .env                 # Your configuration (create this)
-├── hyperliquid.proto    # gRPC protocol definition
-├── hyperliquid_pb2.py   # Generated gRPC code
-└── README.md            # This file
+├── copy_trader.py          # Main bot script
+├── requirements.txt        # Python dependencies
+├── .env.example            # Example configuration
+├── .env                    # Your configuration (create this)
+├── hyperliquid.proto       # gRPC v2 protocol definition
+├── hyperliquid_pb2.py      # Generated gRPC code (v2)
+├── hyperliquid_pb2_grpc.py # Generated gRPC stubs (v2)
+└── README.md               # This file
 ```
 
 ### Key Functions

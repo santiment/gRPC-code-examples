@@ -592,18 +592,19 @@ class CopyTradingBot:
 
         # Connect and stream
         with grpc.secure_channel(endpoint, credentials, options=options) as channel:
-            client = hyperliquid_pb2_grpc.HyperLiquidL1GatewayStub(channel)
+            client = hyperliquid_pb2_grpc.HyperliquidL1GatewayStub(channel)
 
             # Prepare metadata with API key if provided
             metadata = []
             if self.api_key:
                 metadata.append(('x-api-key', self.api_key))
 
-            request = hyperliquid_pb2.Timestamp(timestamp=0)  # Start from latest
+            # v2 API uses Position (empty = latest data)
+            request = hyperliquid_pb2.Position()
 
             try:
-                # Stream block fills (infinite loop until error or Ctrl+C)
-                for response in client.StreamBlockFills(request, metadata=metadata):
+                # Stream fills (infinite loop until error or Ctrl+C)
+                for response in client.StreamFills(request, metadata=metadata):
                     try:
                         block_data = json.loads(response.data.decode('utf-8'))
                     except json.JSONDecodeError as e:
@@ -612,23 +613,24 @@ class CopyTradingBot:
 
                     # Process each trade in this block
                     try:
-                        # Handle case where block_data is a dict with 'events' key
+                        # v2 format: dict with 'events' or 'fills' key
                         if isinstance(block_data, dict):
-                            events = block_data.get('events', [])
-                        # Handle case where block_data is a list (first block or direct events)
+                            events = block_data.get('events', block_data.get('fills', []))
                         elif isinstance(block_data, list):
                             events = block_data
                         else:
                             continue
 
                         for event in events:
-                            if not isinstance(event, list) or len(event) < 2:
-                                continue
-
-                            wallet_address = event[0]
-                            fill_data = event[1]
-
-                            self.process_fill(wallet_address, fill_data)
+                            if isinstance(event, dict):
+                                # v2 format: flat dict with 'user' field
+                                wallet_address = event.get('user', '')
+                                self.process_fill(wallet_address, event)
+                            elif isinstance(event, list) and len(event) >= 2:
+                                # v1 format fallback: [wallet_address, fill_data]
+                                wallet_address = event[0]
+                                fill_data = event[1]
+                                self.process_fill(wallet_address, fill_data)
                     except Exception:
                         # Skip malformed blocks silently
                         continue

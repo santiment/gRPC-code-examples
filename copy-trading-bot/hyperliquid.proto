@@ -1,38 +1,51 @@
-// Version 1
 syntax = "proto3";
 
-package hyperliquid_l1_gateway.v1;
-option go_package = "internal/api";
+package hyperliquid_l1_gateway.v2;
 
-service HyperLiquidL1Gateway {
-  // Get single OrderBookSnapshot at timestamp
+service HyperliquidL1Gateway {
+  // Start a blocks stream from the given Position
+  rpc StreamBlocks(Position) returns (stream Block) {}
+
+  // Start a fills stream from the given Position
+  rpc StreamFills(Position) returns (stream BlockFills) {}
+
+  // Start an order book snapshots stream from the given Position
+  rpc StreamOrderbookSnapshots(Position)
+      returns (stream OrderBookSnapshot) {}
+
+  // Return a single block at the requested Position
+  rpc GetBlock(Position) returns (Block) {}
+
+  // Return fills at the requested Position
+  rpc GetFills(Position) returns (BlockFills) {}
+
+  // Return an order book snapshot at the requested Timestamp
   rpc GetOrderBookSnapshot(Timestamp) returns (OrderBookSnapshot) {}
-
-  // Stream Blocks starting from timestamp
-  rpc StreamBlocks(Timestamp) returns (stream Block) {}
-
-  // Stream OrderBookSnapshots starting from timestamp
-  rpc StreamOrderBookSnapshots(Timestamp) returns (stream OrderBookSnapshot) {}
-
-  // Stream BlockFills starting from timestamp
-  rpc StreamBlockFills(Timestamp) returns (stream BlockFills) {};
 }
 
-message Timestamp {   
-  int64 timestamp = 1;
-} 
+message Position {
+  // Leave all fields unset or zero to target the latest data.
+  oneof position {
+    int64 timestamp_ms = 1; // ms since Unix epoch, inclusive
+    int64 block_height = 2; // block height, inclusive
+  }
+}
+
+message Timestamp {
+  int64 timestamp_ms = 1;
+}
 
 message Block {
-  // JSON-encoded object conforming to files of HyperLiquid data dir "replica_cmds"
+  // JSON-encoded Hyperliquid block from "replica_cmds".
   bytes data = 1;
 }
 
 message OrderBookSnapshot {
-  // JSON-encoded object conforming to a HyperLiquid order book snapshot
+  // JSON-encoded Hyperliquid order book snapshot.
   bytes data = 1;
 }
 
 message BlockFills {
-  // JSON-encoded object conforming to files of HyperLiquid data dir "node_fills"
+  // JSON-encoded object from "node_fills" or "node_fills_by_block".
   bytes data = 1;
 }
