@@ -29,11 +29,11 @@ Automatically mirror trades from any Hyperliquid wallet in real-time using gRPC 
 ### 1. Prerequisites
 
 ```bash
-# Python 3.8 or higher
-python3 --version
+# Install uv (if you don't have it)
+curl -LsSf https://astral.sh/uv/install.sh | sh
 
 # Install dependencies
-pip install -r requirements.txt
+uv sync
 ```
 
 ### 2. Configure Settings
@@ -71,11 +71,8 @@ DRY_RUN=false
 ### 4. Run the Bot
 
 ```bash
-# Make it executable
-chmod +x copy_trader.py
-
 # Run in dry-run mode (safe, no real trades)
-python3 copy_trader.py
+uv run copy_trader.py
 ```
 
 ## 📋 Configuration Options
@@ -230,7 +227,7 @@ cp .env.example .env
 ```
 copy-trading-bot/
 ├── copy_trader.py          # Main bot script
-├── requirements.txt        # Python dependencies
+├── pyproject.toml          # Project config & dependencies (uv)
 ├── .env.example            # Example configuration
 ├── .env                    # Your configuration (create this)
 ├── hyperliquid.proto       # gRPC v2 protocol definition
@@ -261,8 +258,8 @@ Edit `execute_copy_trade()` to customize:
 
 Run multiple instances with different .env files:
 ```bash
-DRY_RUN=true TARGET_WALLET_ADDRESS=0x123... python3 copy_trader.py &
-DRY_RUN=true TARGET_WALLET_ADDRESS=0xabc... python3 copy_trader.py &
+DRY_RUN=true TARGET_WALLET_ADDRESS=0x123... uv run copy_trader.py &
+DRY_RUN=true TARGET_WALLET_ADDRESS=0xabc... uv run copy_trader.py &
 ```
 
 ## 📚 Resources
@@ -286,7 +283,7 @@ MIT License - Feel free to modify and use as you wish.
 1. Copy `.env.example` to `.env`
 2. Set your `TARGET_WALLET_ADDRESS`
 3. Keep `DRY_RUN=true` while testing
-4. Run: `python3 copy_trader.py`
+4. Run: `uv run copy_trader.py`
 5. Watch it work in dry-run mode
 6. Once confident, switch to live trading
 

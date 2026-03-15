@@ -1,0 +1,15 @@
+[project]
+name = "copy-trading-bot"
+version = "0.1.0"
+description = "Hyperliquid Copy Trading Bot using gRPC streaming"
+requires-python = ">=3.9"
+dependencies = [
+    "python-dotenv>=1.0.0",
+    "grpcio>=1.60.0",
+    "grpcio-tools>=1.60.0",
+    "hyperliquid-python-sdk>=0.19.0",
+    "eth-account>=0.8.0",
+]
+
+[project.scripts]
+copy-trader = "copy_trader:main"
